@@ -1,174 +1,344 @@
-# QDArchive — Data Acquisition & Classification
-
-**Course:** Seeding QDArchive — FAU Erlangen, Winter 2025/26 + Summer 2026
-**Student:** Jakir Hussain Rifat (23025313)
-**Professor:** Dirk Riehle, Professorship for Open-Source Software
-**ECTS:** 10 (5 ECTS Part 1 + 5 ECTS Part 2)
-**GitHub:** https://github.com/hussainrifat/QDArchive
-
----
+# QDArchive — Automated Data Acquisition & AI-Powered Classification
 
 ## Overview
 
-This project seeds QDArchive — a new archive for qualitative research data — by scraping two assigned repositories, downloading qualitative research project files, storing all metadata in a structured SQLite database, and classifying each project using the ISIC Rev. 5 taxonomy.
+QDArchive is a data engineering and artificial intelligence project exploring automated research data acquisition, metadata extraction, intelligent classification, and structured knowledge management at scale.
 
-**Assigned repositories:** Dryad (REST API) and FSD Finland (HTML scrape)
+Driven by my interest in data engineering, artificial intelligence, and open research infrastructure, this project investigates how heterogeneous research datasets can be automatically discovered, collected, standardized, classified, and organized into a searchable data ecosystem.
+
+The system integrates multiple research repositories, combines REST API integration with automated web scraping, manages large-scale file acquisition, and leverages Large Language Models (LLMs) for semantic classification using the internationally standardized ISIC Rev. 5 taxonomy.
+
+## Project at a Glance
+
+| Metric | Result |
+|--------|--------|
+| Research repositories integrated | 2 |
+| Research projects processed | 1,256 |
+| File records indexed | 4,879 |
+| Successfully downloaded files | 1,549 |
+| Downloaded data volume | 28.64 GB |
+| Keywords indexed | 6,884 |
+| Researcher and contributor records | 4,926 |
+| License records | 1,256 |
+| AI-classified projects | 1,256 |
+| Classification standard | ISIC Rev. 5 |
+| AI classification engine | Anthropic Claude API |
+| Database engine | SQLite |
+
+## Motivation
+
+Research data is distributed across numerous repositories, each with different metadata standards, access policies, data formats, and technical interfaces.
+
+Discovering, collecting, and organizing these datasets manually is inefficient, particularly when working with thousands of research projects.
+
+This project explores how automated data pipelines and artificial intelligence can address these challenges through:
+
+- Large-scale automated data acquisition.
+- Multi-source repository integration.
+- Structured metadata extraction.
+- Intelligent document and project classification.
+- Standardized research data organization.
+- Automated reporting and analytical insights.
+- Transparent and reproducible data processing.
+
+## Technology Stack
+
+| Category | Technology |
+|----------|------------|
+| Programming language | Python |
+| Database | SQLite |
+| Data acquisition | REST APIs, Web Scraping |
+| Metadata processing | XML, JSON, CSV |
+| Metadata standard | DDI-C 2.5 |
+| Artificial intelligence | Anthropic Claude API |
+| Classification taxonomy | ISIC Rev. 5 |
+| Data export | CSV, XLSX, PDF |
+| Visualization | Matplotlib |
+| Spreadsheet processing | OpenPyXL |
+| Authentication | OAuth 2.0 |
+| Configuration management | Environment Variables |
+| Version control | Git |
+
+## System Architecture
+
+```text
+Research Repositories
+        |
+        v
++-----------------------------+
+| Data Acquisition Layer      |
+| REST API + Web Scraping     |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| Metadata Extraction         |
+| JSON + XML Processing       |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| File Acquisition Pipeline   |
+| Rate Limiting + Retry Logic |
+| Download Status Tracking    |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| Structured SQLite Database  |
+| Projects, Files, Metadata   |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| Project Type Classification |
+| File Extension Analysis     |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| AI Classification Engine    |
+| Claude API + ISIC Rev. 5     |
++-----------------------------+
+        |
+        v
++-----------------------------+
+| Analytics & Reporting       |
+| CSV + XLSX + PDF            |
++-----------------------------+
+```
 
 ---
 
-## Part 1: Data Acquisition
+## Phase 1 — Automated Data Acquisition
 
-### Submission
+### Integrated Data Sources
 
-| Artifact | Location |
-|----------|----------|
-| SQLite database | `23025313-seeding.db` (repo root) |
-| Git tag | `part-1-release` |
-| Downloaded files | https://faubox.rrze.uni-erlangen.de/getlink/fiRAkmdT7TEysXmSouzRjZ/data |
-| Professor's grading script | **9 PASS, 2 WARNINGS, 0 ERRORS** |
+The system integrates two research data repositories with fundamentally different acquisition mechanisms.
 
-### Results
+| Repository | Integration Method |
+|------------|--------------------|
+| Dryad | REST API v2 |
+| Finnish Social Science Data Archive (FSD) | Automated Catalogue Scraping |
 
-| Source | Projects | Files Succeeded | Files Failed | Method |
-|--------|----------|-----------------|--------------|--------|
-| Dryad | 853 | 1,141 | 3,342 (rate limited) | API-CALL |
-| FSD Finland | 403 | 408 (DDI XML) | 396 (login required) | SCRAPING |
+The acquisition pipeline handles repository-specific metadata formats, authentication requirements, pagination, rate limits, and file access restrictions.
+
+### Acquisition Results
+
+| Source | Projects | Successful Downloads | Failed Downloads | Method |
+|--------|----------|----------------------|------------------|--------|
+| Dryad | 853 | 1,141 | 3,342 | REST API |
+| FSD Finland | 403 | 408 | 396 | Web Scraping |
 | **Total** | **1,256** | **1,549** | **3,738** | |
 
-**Downloaded files on disk:** 28.64 GB
+**Total downloaded data volume: 28.64 GB**
 
-### QDA Analysis Files Found
+Failed downloads primarily resulted from repository rate limits and access restrictions. These records remain indexed within the database for future processing and analysis.
 
-| Extension | Tool | Count |
-|-----------|------|-------|
+### Qualitative Data Analysis Files
+
+| Extension | Software | Count |
+|-----------|----------|-------|
 | `.nvp` | NVivo | 1 |
 
-Only 1 QDA file was found across both repositories. This reflects a known data availability problem — researchers rarely deposit QDA analysis files in open repositories. This is precisely the gap QDArchive is built to address.
+Only one recognizable qualitative data analysis project file was identified across the collected dataset.
 
-### Primary Data Files Downloaded
+This observation highlights a potential gap in the public availability of reusable qualitative analysis artifacts, although repository coverage and access restrictions limit broader conclusions.
 
-| Type | Count | Content |
-|------|-------|---------|
-| `.txt` | 140 | Interview transcripts, coded text |
-| `.csv` | 107 | Survey responses, coded data |
-| `.xlsx` | 79 | Freetext responses, coding sheets |
-| `.docx` | 62 | Interview transcripts, field notes |
-| `.pdf` | 26 | Interview protocols, reports |
-| `.doc` | 3 | Interview transcripts |
-| `.xml` | 403 | FSD DDI-C 2.5 metadata (one per study) |
+### Primary Data Files
 
-### Dryad — Search Queries
+| File Type | Count | Potential Content |
+|-----------|-------|-------------------|
+| `.txt` | 140 | Transcripts and coded text |
+| `.csv` | 107 | Survey responses and structured data |
+| `.xlsx` | 79 | Responses and coding sheets |
+| `.docx` | 62 | Transcripts and field notes |
+| `.pdf` | 26 | Research protocols and reports |
+| `.doc` | 3 | Research documents |
+| `.xml` | 403 | Structured DDI-C metadata |
 
-15 queries were used to find qualitative research projects:
+File categories are based on extensions and available metadata. Extensions alone do not establish the semantic nature of the underlying content.
 
-`qualitative research` · `qualitative data` · `interview study` · `qualitative research data` · `qdpx` · `interview transcripts` · `focus group qualitative` · `thematic analysis` · `grounded theory` · `semi structured interview` · `case study qualitative` · `phenomenology` · `content analysis qualitative` · `discourse analysis` · `interview transcript`
+### Search and Discovery Strategy
 
-### FSD Finland — Catalogue Scrape
+The Dryad acquisition pipeline uses 15 targeted search queries to discover potentially relevant qualitative research projects:
 
-Scraped the full FSD qualitative catalogue (9 pages × 50 studies = 403 studies):
+- Qualitative research
+- Qualitative data
+- Interview study
+- Qualitative research data
+- QDPX
+- Interview transcripts
+- Focus group qualitative
+- Thematic analysis
+- Grounded theory
+- Semi-structured interview
+- Case study qualitative
+- Phenomenology
+- Content analysis qualitative
+- Discourse analysis
+- Interview transcript
 
-```
-https://services.fsd.tuni.fi/catalogue/index?limit=50&study_language=en&lang=en
-  &page=0&field=publishing_date&direction=descending&data_kind_string_facet=Qualitative
-```
+### Automated Catalogue Processing
 
-DDI-C 2.5 XML metadata was downloaded for all 403 studies (always public). Actual data files require Aila institutional login and were recorded as `FAILED_LOGIN_REQUIRED`.
+The FSD acquisition pipeline processes the qualitative research catalogue through parameter-based pagination.
 
-### Database Schema (Part 1)
+A total of 403 research studies were indexed across nine catalogue pages.
 
-The database `23025313-seeding.db` follows the professor's exact schema:
+Publicly available DDI-C 2.5 XML metadata was extracted and processed into the standardized database structure.
 
-| Table | Rows | Description |
-|-------|------|-------------|
-| REPOSITORIES | 2 | Dryad (id=1), FSD (id=2) |
-| PROJECTS | 1,256 | One row per research project |
-| FILES | 4,879 | All files with download status |
-| KEYWORDS | 6,884 | Keywords per project |
-| PERSON_ROLE | 4,926 | Authors per project |
-| LICENSES | 1,256 | License per project |
+Restricted research files were recorded with their corresponding access status rather than attempting to bypass repository authentication requirements.
 
-### Technical Challenges with Data (Part 1)
+### Database Architecture
 
-**1. FSD data files require institutional login**
-All FSD research files (interview transcripts, written responses, survey data) are stored behind the Aila Data Service, requiring an institutional account from a Finnish university. I recorded these as `FAILED_LOGIN_REQUIRED`. The only always-public file per study is the DDI-C 2.5 XML metadata record, downloaded for all 403 studies. This affects 396 file entries.
+The relational database organizes heterogeneous research metadata into a consistent structure.
 
-**2. Dryad rate limiting (HTTP 429)**
-Dryad enforces strict per-IP rate limits on file downloads. Requests faster than their threshold return HTTP 429. Solved with a 2-second polite delay and a dedicated retry script (`scripts/retry_429.py`). Despite this, 3,342 files remain `FAILED_SERVER_UNRESPONSIVE`. These files exist in the repository and can be retried — they are not missing data.
+| Table | Records | Description |
+|-------|---------|-------------|
+| REPOSITORIES | 2 | Integrated data sources |
+| PROJECTS | 1,256 | Research project metadata |
+| FILES | 4,879 | File metadata and acquisition status |
+| KEYWORDS | 6,884 | Project-level keywords |
+| PERSON_ROLE | 4,926 | Researcher and contributor relationships |
+| LICENSES | 1,256 | Licensing and access information |
 
-**3. Only 1 QDA analysis file found publicly**
-Across 1,256 projects and 15 targeted search queries, only a single QDA file was found — a NVivo `.nvp` file. Researchers who produce QDA analysis files with NVivo, MAXQDA, or QDAcity rarely deposit those files in open repositories. They deposit final papers, datasets, and transcripts, but keep the analysis files private. This is the fundamental problem QDArchive is designed to solve.
+The database preserves source metadata while supporting downstream classification, analytics, and reporting.
 
-**4. Dryad search returns natural-science datasets using "qualitative" scientifically**
-Queries like "qualitative research" return biology, chemistry, and ecology projects using "qualitative" in a scientific sense (e.g., "qualitative analysis of soil composition"). These contain `.fas` DNA sequence files, `.gjf` chemistry simulation files, and `.stl` 3D models — none of which are qualitative research data in the social science sense. Per the professor's instruction to download the complete project folder, all files were downloaded. Filtering to true qualitative research projects is handled in Part 2.
+### Data Engineering Challenges
 
-**5. 149 Dryad projects have no keywords**
-149 of 853 Dryad datasets have no keywords in their API metadata. KEYWORDS table has no entries for these. Following the professor's principle of not modifying data during acquisition, missing fields were left empty.
+#### Repository Access Restrictions
 
-**6. FSD licenses are access categories, not CC strings**
-FSD publishes access categories rather than standard Creative Commons license strings: A (CC BY 4.0, open), B (research and education), C (research only), D (by permission). Only Category A datasets have a true open license enabling reuse. Category B–D are stored as their original descriptive string.
+Some research files require authenticated access or additional permissions.
 
-**7. Dryad bulk download endpoint returns HTTP 401**
-The `/api/v2/datasets/{doi}/download` bulk ZIP endpoint returns 401 Unauthorized even with a valid OAuth2 Bearer token. Individual file download via `/api/v2/files/{id}/download` works correctly. All files were downloaded individually.
+The acquisition pipeline records restricted resources using explicit status codes such as:
 
-**8. FSD catalogue uses JavaScript-rendered pagination**
-The FSD catalogue next-page button has `href="#"` — not a real URL — making standard link-following impossible. Solved by identifying that the page number is a URL query parameter and incrementing it directly from 0 to 8 (9 pages × 50 = 403 studies).
+- `FAILED_LOGIN_REQUIRED`
+- `FAILED_SERVER_UNRESPONSIVE`
+
+This approach preserves dataset visibility without bypassing repository access controls.
+
+#### API Rate Limiting
+
+Large-scale file acquisition encountered HTTP 429 responses from the Dryad API.
+
+The pipeline incorporates:
+
+- Request throttling.
+- Configurable request delays.
+- Dedicated retry processing.
+- Persistent download status tracking.
+- Separation of file discovery from file acquisition.
+
+#### Semantic Search Ambiguity
+
+Search terms such as "qualitative research" can retrieve datasets from unrelated scientific disciplines.
+
+For example, qualitative analysis in chemistry or biology does not necessarily represent qualitative social science research.
+
+The acquisition pipeline preserves discovered project metadata and delegates further categorization to the classification layer.
+
+#### Incomplete Metadata
+
+A total of 149 Dryad projects contained no keyword metadata.
+
+Missing values were preserved rather than replaced with artificially generated information during acquisition.
+
+#### Heterogeneous Licensing Standards
+
+Different repositories represent licensing and access permissions differently.
+
+The system preserves original licensing descriptions and access categories to maintain transparency and support future data governance decisions.
+
+#### API Authentication and Download Endpoints
+
+Bulk download endpoints returned authorization errors during acquisition.
+
+The pipeline therefore uses individual file download endpoints where access is available.
+
+#### Dynamic Catalogue Pagination
+
+JavaScript-rendered catalogue navigation presented challenges for traditional HTML link traversal.
+
+The scraper resolves pagination through URL query parameters, enabling systematic catalogue processing.
 
 ---
 
-## Part 2: Data Classification
+## Phase 2 — Intelligent Data Classification
 
-### Submission
+The classification pipeline combines deterministic file-based categorization with LLM-powered semantic classification.
 
-| Artifact | Location |
-|----------|----------|
-| Classification database | `23025313-sq26-classification.db` (repo root) |
-| XLSX report | `export/23025313-sq26-classification.xlsx` |
-| PDF report | `export/23025313-classification-report.pdf` |
-| Git tag | `classification-results` |
+### Project Type Classification
 
-### Step 1 — Project Type Classification
+Each research project is categorized based on its indexed file records.
 
-Each project was classified by examining all its file records (including failed downloads) to determine what files the project contains:
+| Classification | Description |
+|----------------|-------------|
+| `QDA_PROJECT` | Contains recognizable qualitative data analysis project files |
+| `QD_PROJECT` | Contains potential primary qualitative research documents |
+| `OTHER_PROJECT` | Contains other identifiable data files |
+| `NOT_A_PROJECT` | Insufficient file information for classification |
 
-| Type | Rule |
-|------|------|
-| `QDA_PROJECT` | Has a file with a QDA extension (`.qdpx`, `.nvp`, `.mx24`, `.mqda`, etc.) |
-| `QD_PROJECT` | No QDA file but has primary data files (`.pdf`, `.doc`, `.docx`, `.txt`, `.rtf`, etc.) |
-| `OTHER_PROJECT` | No QDA or primary files but has other valid data files |
-| `NOT_A_PROJECT` | No file type information can be derived |
+The classification process evaluates all available file metadata, including records associated with unsuccessful downloads.
 
-> **Important:** Classification used ALL file records including failed downloads. Using only successfully downloaded files would have incorrectly classified 729 Dryad projects as `NOT_A_PROJECT` because their files were rate-limited during acquisition, not absent.
+This prevents temporary acquisition failures from being incorrectly interpreted as missing research data.
 
-**Results:**
+### Project Classification Results
 
-| Type | Dryad | FSD | Total |
-|------|-------|-----|-------|
-| `QDA_PROJECT` | 1 | 0 | 1 |
-| `QD_PROJECT` | 340 | 4 | **344** |
-| `OTHER_PROJECT` | 498 | 399 | 897 |
-| `NOT_A_PROJECT` | 14 | 0 | 14 |
+| Classification | Dryad | FSD | Total |
+|----------------|-------|-----|-------|
+| QDA_PROJECT | 1 | 0 | 1 |
+| QD_PROJECT | 340 | 4 | 344 |
+| OTHER_PROJECT | 498 | 399 | 897 |
+| NOT_A_PROJECT | 14 | 0 | 14 |
 | **Total** | **853** | **403** | **1,256** |
 
-### Step 2 — ISIC Rev. 5 Classification
+### Data Quality Improvement
 
-All 1,256 projects were classified into ISIC Rev. 5 Section + Division using the Anthropic Claude API. The classifier uses each project's title, description, and keywords as input and returns the most appropriate section (letter A–V) and division (2-digit code).
+An initial classification approach based exclusively on successfully downloaded files would have incorrectly categorized 729 Dryad projects as `NOT_A_PROJECT`.
 
-**Script:** `scripts/isic_classifier.py`
+The improved implementation separates file availability from file identification.
 
-**New columns added to PROJECTS table:**
+By evaluating all indexed file records, the classification pipeline produces a more representative categorization of the available repository metadata.
 
-| Column | Example |
-|--------|---------|
-| `isic_section_code` | `R` |
-| `isic_section_name` | `Human health and social work activities` |
-| `isic_division_code` | `86` |
-| `isic_division_name` | `Human health activities` |
-| `isic_confidence` | `high` / `medium` / `low` |
+---
 
-**Overall distribution (all 1,256 projects):**
+## Phase 3 — AI-Powered Semantic Classification
 
-| Section | Name | Count |
-|---------|------|-------|
+### ISIC Rev. 5 Classification
+
+All 1,256 research projects were processed through an LLM-powered classification pipeline using the Anthropic Claude API.
+
+The classification engine evaluates available project metadata, including:
+
+- Project titles.
+- Research descriptions.
+- Keywords.
+- Available contextual information.
+
+Each project receives a predicted ISIC Rev. 5 section and division classification.
+
+ISIC stands for the International Standard Industrial Classification of All Economic Activities.
+
+In this project, ISIC is used experimentally to organize research projects according to their associated economic and activity domains.
+
+### Structured Classification Output
+
+| Field | Example |
+|-------|---------|
+| `isic_section_code` | R |
+| `isic_section_name` | Human health and social work activities |
+| `isic_division_code` | 86 |
+| `isic_division_name` | Human health activities |
+| `isic_confidence` | high / medium / low |
+
+Classification results are stored directly in the relational database, enabling structured queries, analytical comparisons, and automated reporting.
+
+Confidence labels represent model-generated estimates rather than independently calibrated probabilities.
+
+### Overall Classification Distribution
+
+| Section | Activity Domain | Projects |
+|---------|-----------------|----------|
 | N | Professional, scientific and technical activities | 649 |
 | R | Human health and social work activities | 384 |
 | A | Agriculture, forestry and fishing | 84 |
@@ -176,21 +346,32 @@ All 1,256 projects were classified into ISIC Rev. 5 Section + Division using the
 | S | Arts, entertainment and recreation | 43 |
 | P | Public administration and defence | 18 |
 | L | Financial and insurance activities | 1 |
+| **Total** | | **1,256** |
 
-### Step 3 — The 4 Required Distributions
+### Classification Coverage
 
-Primary data files within QDA and QD projects were also individually classified using filename and parent project context.
+```text
+Professional & Scientific     649  (51.7%)
+Health & Social Work          384  (30.6%)
+Agriculture                    84  ( 6.7%)
+Education                      77  ( 6.1%)
+Arts & Recreation              43  ( 3.4%)
+Public Administration          18  ( 1.4%)
+Financial Activities            1  ( 0.1%)
+```
 
-**Distribution 1 — Dryad × QDA_PROJECT (1 project)**
+### Repository-Specific Classification
 
-| Code | Division | Count |
-|------|----------|-------|
+#### Dryad — QDA Projects
+
+| ISIC Code | Division | Projects |
+|-----------|----------|----------|
 | N-72 | Scientific research and development | 1 |
 
-**Distribution 2 — Dryad × QD_PROJECT (340 projects)**
+#### Dryad — QD Projects
 
-| Code | Division | Count |
-|------|----------|-------|
+| ISIC Code | Division | Projects |
+|-----------|----------|----------|
 | N-72 | Scientific research and development | 205 |
 | R-86 | Human health activities | 92 |
 | A-01 | Crop and animal production | 30 |
@@ -200,123 +381,289 @@ Primary data files within QDA and QD projects were also individually classified 
 | A-03 | Fishing and aquaculture | 1 |
 | S-91 | Libraries, archives, museums and cultural activities | 1 |
 | S-90 | Creative, arts and entertainment activities | 1 |
+| **Total** | | **340** |
 
-**Distribution 3 — FSD × QDA_PROJECT (0 projects)**
+#### FSD — QDA Projects
 
-No QDA projects in FSD. All FSD data files require institutional login — no QDA analysis files are accessible. FSD studies were acquired from DDI-C 2.5 XML metadata only.
+No identifiable QDA project files were found within the accessible repository records.
 
-**Distribution 4 — FSD × QD_PROJECT (4 projects)**
+Restricted file access limits the conclusions that can be drawn about the underlying research projects.
 
-| Code | Division | Count |
-|------|----------|-------|
+#### FSD — QD Projects
+
+| ISIC Code | Division | Projects |
+|-----------|----------|----------|
 | S-91 | Libraries, archives, museums and cultural activities | 2 |
 | N-72 | Scientific research and development | 1 |
 | Q-85 | Education | 1 |
+| **Total** | | **4** |
 
-### Technical Challenges with Data (Part 2)
+### File-Level Classification
 
-**1. No QDA projects in FSD due to access restrictions**
-All 403 FSD studies require Aila institutional login to access actual data files. Without downloadable files, no project can be classified as `QDA_PROJECT`. FSD projects were classified purely from DDI-C 2.5 XML metadata. Only 4 FSD projects qualified as `QD_PROJECT` (those with public PDF attachments). This severely limits FSD's contribution to the QD_PROJECT and QDA_PROJECT distributions.
+In addition to project-level classification, the pipeline supports individual file classification using filenames and parent project context.
 
-**2. 729 Dryad projects initially appeared as NOT_A_PROJECT**
-A naive implementation classifying only successfully downloaded files would have left 729 Dryad projects as `NOT_A_PROJECT` — because their files were rate-limited during acquisition, not absent. The correct approach is to classify based on all file records (including failed downloads), since the file type is always recorded regardless of download success. This was the most significant data quality decision in Part 2.
+This enables more granular analysis of research artifacts within the broader dataset.
 
-**3. ISIC classification of non-social-science datasets**
-Dryad's `OTHER_PROJECT` category contains many natural science datasets (ecology, marine biology, agriculture) that were collected by the qualitative search queries but are not social science research. These projects still receive valid ISIC codes (primarily N-72 Scientific Research, A-01 Agriculture, A-03 Fishing), but the large N-72 count reflects both genuine social science research and generic "we don't know" fallback classifications.
+---
 
-**4. FSD ISIC classification from metadata only**
-For FSD projects, only the DDI-C 2.5 XML title and abstract were available for classification. No file content could be read. This makes FSD classifications less precise than Dryad, where file content and multiple keywords were available. All FSD confidences are recorded as `medium` or `low`.
+## Classification Challenges and Limitations
+
+### Limited Access to Research Files
+
+Repository access restrictions reduce the amount of information available for semantic classification.
+
+Projects with limited metadata may receive less precise classifications than projects with richer descriptions and contextual information.
+
+### Metadata-Driven Classification
+
+The classification engine primarily relies on available metadata.
+
+While this approach enables large-scale processing, it does not replace comprehensive content-level analysis or expert review.
+
+### Cross-Domain Research
+
+Research projects may span multiple scientific disciplines and economic activity domains.
+
+Assigning a single ISIC classification can simplify complex interdisciplinary research topics.
+
+### LLM Classification Reliability
+
+LLM-generated classifications may contain incorrect assignments, inconsistencies, or overly broad fallback categories.
+
+Further evaluation through manually annotated datasets and independent validation is necessary to establish classification accuracy.
+
+### Repository Coverage
+
+The current results reflect two integrated repositories and their accessible metadata.
+
+They should not be interpreted as representative of all publicly available qualitative research data.
+
+---
+
+## Key Engineering Features
+
+- Multi-repository data acquisition.
+- REST API integration.
+- Automated HTML catalogue scraping.
+- OAuth 2.0 authentication.
+- XML and JSON metadata processing.
+- Relational database architecture.
+- Large-scale file acquisition.
+- API rate-limit management.
+- Dedicated retry mechanisms.
+- Persistent acquisition status tracking.
+- Deterministic project categorization.
+- LLM-powered semantic classification.
+- International taxonomy integration.
+- Structured classification outputs.
+- Confidence-based classification records.
+- Automated spreadsheet generation.
+- Automated PDF reporting.
+- Reproducible data processing workflows.
 
 ---
 
 ## Project Structure
 
-```
+```text
 QDArchive/
-├── 23025313-seeding.db              # Part 1 submission database
-├── 23025313-sq26-classification.db  # Part 2 submission database
-├── main.py                          # Entry point — run all scrapers
-├── requirements.txt                 # Python dependencies
-├── .env                             # API credentials (not in git)
+├── main.py
+├── requirements.txt
+├── .env
+│
 ├── scrapers/
-│   ├── dryad_scraper.py             # Dryad REST API v2 scraper
-│   └── fsd_scraper.py               # FSD HTML catalogue scraper
+│   ├── dryad_scraper.py
+│   └── fsd_scraper.py
+│
 ├── db/
-│   ├── schema.sql                   # SQLite schema
-│   └── database.py                  # DB connection and helpers
+│   ├── schema.sql
+│   └── database.py
+│
 ├── pipeline/
-│   └── downloader.py                # File downloader with status tracking
+│   └── downloader.py
+│
 ├── scripts/
-│   ├── retry_429.py                 # Retry rate-limited Dryad files
-│   ├── isic_classifier.py           # ISIC Rev. 5 project classifier (Claude API)
-│   ├── classify_files.py            # ISIC Rev. 5 file-level classifier
-│   ├── export_classification_xlsx.py # Generate Step 4c XLSX
-│   └── generate_report_pdf.py       # Generate Step 4d PDF report
+│   ├── retry_429.py
+│   ├── isic_classifier.py
+│   ├── classify_files.py
+│   ├── export_classification_xlsx.py
+│   └── generate_report_pdf.py
+│
 ├── export/
-│   ├── metadata.csv                  # Flat CSV of all 1,256 projects
-│   ├── 23025313-sq26-classification.xlsx  # Part 2 Step 4c submission
-│   └── 23025313-classification-report.pdf # Part 2 Step 4d report
-└── data/                             # Downloaded files (not in git — 28.64 GB)
-    ├── dryad/{dataset_id}/
-    └── fsd/{study_id}/
+│   └── metadata.csv
+│
+└── data/
+    ├── dryad/
+    └── fsd/
 ```
+
+Generated database files and analytical reports are maintained separately.
+
+Large research data files are excluded from version control due to their size, licensing considerations, and repository access restrictions.
 
 ---
 
-## Setup
+## Getting Started
+
+### Environment Setup
 
 ```bash
-git clone https://github.com/hussainrifat/QDArchive.git
 cd QDArchive
 
-# Part 1 environment
 python3 -m venv .venv
 source .venv/bin/activate
-pip install -r requirements.txt
 
-# Part 2 environment (includes anthropic, openpyxl, matplotlib)
+pip install -r requirements.txt
+```
+
+### Classification Environment
+
+```bash
 python3 -m venv .venv-1
 source .venv-1/bin/activate
+
 pip install -r requirements.txt anthropic openpyxl matplotlib
 ```
 
+### Environment Variables
+
 Create a `.env` file in the project root:
-```
+
+```env
 DRYAD_CLIENT_ID=your_client_id
 DRYAD_CLIENT_SECRET=your_client_secret
 ANTHROPIC_API_KEY=your_api_key
 ```
 
-Get Dryad API credentials at: https://datadryad.org → Login → My Account → API credentials
+API credentials must never be committed to version control.
+
+Dryad API credentials can be obtained through the official Dryad platform:
+
+https://datadryad.org
 
 ---
 
 ## Usage
 
-```bash
-# Part 1 — Data acquisition
-python3 main.py                    # run all scrapers
-python3 main.py --source dryad     # Dryad only
-python3 main.py --source fsd       # FSD only
-python3 main.py --export           # export database to CSV
-python3 main.py --stats            # show download statistics
-python3 scripts/retry_429.py       # retry rate-limited files
+### Data Acquisition
 
-# Part 2 — Classification (use .venv-1)
-python3 scripts/isic_classifier.py          # classify projects (ISIC Rev. 5)
-python3 scripts/classify_files.py           # classify primary data files
-python3 scripts/export_classification_xlsx.py  # generate Step 4c XLSX
-python3 scripts/generate_report_pdf.py         # generate Step 4d PDF report
+```bash
+# Run all repository integrations
+python3 main.py
+
+# Process Dryad only
+python3 main.py --source dryad
+
+# Process FSD only
+python3 main.py --source fsd
+
+# Export metadata to CSV
+python3 main.py --export
+
+# Display acquisition statistics
+python3 main.py --stats
+
+# Retry rate-limited downloads
+python3 scripts/retry_429.py
+```
+
+### AI-Powered Classification
+
+```bash
+# Activate classification environment
+source .venv-1/bin/activate
+
+# Classify research projects using ISIC Rev. 5
+python3 scripts/isic_classifier.py
+
+# Perform file-level classification
+python3 scripts/classify_files.py
+
+# Generate structured spreadsheet reports
+python3 scripts/export_classification_xlsx.py
+
+# Generate analytical PDF reports
+python3 scripts/generate_report_pdf.py
 ```
 
 ---
 
-## Download Links
+## Development Roadmap
 
-The `data/` folder is not stored in git due to size (28.64 GB).
+- [x] Multi-repository integration
+- [x] Automated research project discovery
+- [x] REST API-based data acquisition
+- [x] Automated catalogue scraping
+- [x] Structured metadata extraction
+- [x] Relational database implementation
+- [x] Large-scale file acquisition
+- [x] Rate-limit handling and retry processing
+- [x] Deterministic project classification
+- [x] LLM-powered semantic classification
+- [x] ISIC Rev. 5 taxonomy integration
+- [x] File-level classification
+- [x] Automated analytical reporting
+- [ ] Additional research repository integrations
+- [ ] Semantic search using vector embeddings
+- [ ] Automated metadata enrichment
+- [ ] Duplicate detection across repositories
+- [ ] Classification accuracy benchmarking
+- [ ] Human-in-the-loop classification validation
+- [ ] Local LLM classification experiments
+- [ ] Comparative evaluation of classification models
+- [ ] Interactive analytics dashboard
+- [ ] Knowledge graph integration
+- [ ] Scalable distributed data acquisition
 
-| Resource | Link |
-|----------|------|
-| Part 1 database | https://github.com/hussainrifat/QDArchive/blob/main/23025313-seeding.db |
-| Part 2 database | https://github.com/hussainrifat/QDArchive/blob/main/23025313-sq26-classification.db |
-| Downloaded data files | https://faubox.rrze.uni-erlangen.de/getlink/fiRAkmdT7TEysXmSouzRjZ/data |
+---
+
+## Areas of Interest
+
+This project sits at the intersection of:
+
+- Artificial Intelligence
+- Data Engineering
+- Large Language Models
+- Natural Language Processing
+- Intelligent Automation
+- Web Scraping
+- Semantic Classification
+- Knowledge Management
+- Information Retrieval
+- Research Data Infrastructure
+- Data Governance
+- Knowledge Graphs
+- Open Science
+- Data Analytics
+
+## Project Status
+
+The initial data acquisition and AI-powered classification pipelines have been implemented.
+
+The system has processed 1,256 research projects, indexed thousands of associated metadata records, and acquired approximately 28.64 GB of research data.
+
+Future exploration will focus on classification reliability, semantic search, metadata enrichment, and scalable research data infrastructure.
+
+## Data Privacy and Responsible Acquisition
+
+The project respects repository access controls, authentication requirements, and applicable data licensing conditions.
+
+Restricted research files are not accessed through unauthorized mechanisms.
+
+Downloaded research data is not publicly redistributed through this repository.
+
+Users are responsible for reviewing the original repository terms, dataset licenses, privacy requirements, and applicable data protection regulations before accessing or reusing research data.
+
+## References
+
+- Dryad Digital Repository — https://datadryad.org
+- Finnish Social Science Data Archive — https://www.fsd.tuni.fi/en/
+- DDI Alliance — https://ddialliance.org
+- United Nations International Standard Industrial Classification (ISIC Rev. 5)
+- Anthropic Claude API
+
+## Disclaimer
+
+This project explores automated data engineering and AI-powered research data classification.
+
+AI-generated classifications are experimental and should not be considered independently validated or authoritative without appropriate review.
